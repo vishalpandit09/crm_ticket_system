@@ -1,3 +1,43 @@
+<?php
+require_once __DIR__ . '/../src/bootstrap.php';
+
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_post['email'] ?? '');
+    $password = $_post['password'] ?? '';
+
+
+    if($name === '') $error[] ="Name is required";
+    if(!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] ="Valid email is required";
+    if(strlen($password) < 6) $errors[] ="Password must be at least 6 characters";
+
+
+    if(empty($error)) {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
+        $stmt = $pdo->prepare("INSERT INTO users (name, email, password) VALUES (:name, :email, :password)");
+
+        try {
+            $stmt->execute([
+                ':name' => $name,
+                ':email' => $email,
+                ':password' => $hash
+            ]);
+
+            header("Location: login.php?registered=1");
+            exit;
+        }
+
+        catch (PDOException $e) {
+            $error[] = "email already exists";
+        }
+    }
+}
+
+?>
 
 <!DOCTYPE html>
 <html>
@@ -14,6 +54,11 @@
 
     <h2 class="mb-4">Register</h2>
 
+    <?php if(!empty($error)): ?>
+        <div class="alert alert-danger">
+            <?php foreach ($errors as $e) echo "<div>$e</div>"; ?>
+        </div>
+    <?php endif; ?>
 
     <form action="" method="POST">
 

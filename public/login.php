@@ -1,3 +1,43 @@
+<?php
+require_once __DIR__ . '/../src/bootstrap.php';
+
+$errors = [];
+
+
+if($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+
+    if(!Filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] ="Valid email is required";
+    if($password === '') $errors[] ="Password is required";
+
+
+    if(empty($errors)) {
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE email = :email LIMIT 1");
+        $stmt->execute([':email' => $email]);
+        $user = $stmt->fetch();
+
+        if ($user && password_verify($password, $user['password'])) {
+            
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['user_name'] = $user['name'];
+
+            header("Location: tickets/list.php");
+            exit;
+
+        }
+
+        else {
+            $errors[] = "Incorrect email or password";
+        }
+    }
+}
+?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +51,12 @@
 <div class="container" style="max-width: 500px;">
 
     <h2 class="mb-4">Login</h2>
+
+    <?php if(isset($_GET['registerd'])): ?>
+        <div class="alert alert-danger">
+            <?php foreach($errors as $e) echo "<div>$e</div>"; ?>
+        </div>
+    <?php endif; ?>
 
 
     <form action="" method="post">
