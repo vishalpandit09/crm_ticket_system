@@ -6,16 +6,16 @@ $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     $name = trim($_POST['name'] ?? '');
-    $email = trim($_post['email'] ?? '');
-    $password = $_post['password'] ?? '';
+    $email = trim($_POST['email'] ?? '');
+    $password = $_POST['password'] ?? '';
 
 
-    if($name === '') $error[] ="Name is required";
+    if($name === '') $errors[] ="Name is required";
     if(!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] ="Valid email is required";
     if(strlen($password) < 6) $errors[] ="Password must be at least 6 characters";
 
 
-    if(empty($error)) {
+    if(empty($errors)) {
         $hash = password_hash($password, PASSWORD_DEFAULT);
 
         $stmt = $pdo->prepare("INSERT INTO users (name, email, password) VALUES (:name, :email, :password)");
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         catch (PDOException $e) {
-            $error[] = "email already exists";
+            $errors[] = "email already exists";
         }
     }
 }
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <h2 class="mb-4">Register</h2>
 
-    <?php if(!empty($error)): ?>
+    <?php if(!empty($errors)): ?>
         <div class="alert alert-danger">
             <?php foreach ($errors as $e) echo "<div>$e</div>"; ?>
         </div>
