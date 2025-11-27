@@ -79,7 +79,7 @@ if ($ticket['author_id'] != $user_id && $ticket['assignee_id'] != $user_id) {
 
             <?php if (!empty($ticket['file_path'])): ?>
                 <p><strong>Attachment:</strong><br>
-                    <a href="/crm-ticket/<?php echo $ticket['file_path']; ?>" class="btn btn-sm btn-secondary" download>
+                    <a href="/crm-ticket-system/<?php echo $ticket['file_path']; ?>" class="btn btn-sm btn-secondary" download>
                         Download Attachment
                     </a>
                 </p>

@@ -4,12 +4,15 @@ require_once __DIR__ . '/../../src/auth.php';
 
 $user_id = $_SESSION['user_id'];
 
-$stmt = $pdo->prepare("SELECT * FROM tickets WHERE deleted_at IS NULL AND (author_id = :uid OR assignee_id = :uid) ORDER BY created_at DESC");
+$stmt1 = $pdo->prepare("SELECT * FROM tickets WHERE deleted_at IS NULL AND author_id = :uid ORDER BY created_at DESC");
+$stmt1->execute([':uid' => $user_id]);
+$created_tickets = $stmt1->fetchAll();
 
-$stmt->execute([':uid' => $user_id]);
 
-$tickets = $stmt->fetchAll();
 
+$stmt2 = $pdo->prepare("SELECT * FROM tickets WHERE deleted_at IS NULL AND assignee_id = :uid ORDER BY created_at DESC");
+$stmt2->execute([':uid' => $user_id]);
+$assigned_tickets = $stmt2->fetchAll();
 ?>
 
 
@@ -29,57 +32,121 @@ $tickets = $stmt->fetchAll();
 
 <div class="container">
 
-    <h2 class="mb-4">Your Tickets</h2>
+    <h2 class="mb-4">Dashboard</h2>
 
-    <div class="mb-3">
+    <div class="mb-3 d-flex gap-2">
         <a href="create.php" class="btn btn-primary">Create Ticket</a>
         <a href="../logout.php" class="btn btn-danger">Logout</a>
     </div>
 
-    <?php if(isset($_GET['created'])): ?>
+   
+    <?php if (isset($_GET['created'])): ?>
         <div class="alert alert-success">Ticket created successfully.</div>
     <?php endif; ?>
 
-    <?php if(empty($tickets)): ?>
-        <div class="alert alert-info">You currently have no tickets.</div>
-    <?php else: ?>
-
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Status</th>
-                <th>Author</th>
-                <th>Assignee</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-
-            <?php foreach ($tickets as $t): ?>
-            <tr>
-                <td><?php echo $t['id']; ?></td>
-                <td><?php echo htmlspecialchars($t['name']); ?></td>
-                <td><?php echo $t['status']; ?></td>
-                <td><?php echo $t['author_id']; ?></td>
-                <td><?php echo $t['assignee_id'] ?: 'None'; ?></td>
-                <td>
-
-                    <a href="view.php?id=<?php echo $t['id']; ?>" class="btn btn-sm btn-info">View</a>
-
-                    <?php if ($t['author_id'] == $user_id): ?>
-                        <a href="edit.php?id=<?php echo $t['id']; ?>" class="btn btn-sm btn-warning">Edit</a>
-                    <?php endif; ?>
-
-                </td>
-            </tr>
-            <?php endforeach; ?>
-
-        </tbody>
-    </table>
-
+    <?php if (isset($_GET['updated'])): ?>
+        <div class="alert alert-success">Ticket updated successfully.</div>
     <?php endif; ?>
+
+    <?php if (isset($_GET['status_updated'])): ?>
+        <div class="alert alert-success">Status updated successfully.</div>
+    <?php endif; ?>
+
+    <!-- 1—Tickets Assigned BY Me -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <strong>Tickets Assigned BY You (You Are the Author)</strong>
+        </div>
+        <div class="card-body">
+
+            <?php if (empty($created_tickets)): ?>
+                <div class="alert alert-info">No tickets created by you yet.</div>
+            <?php else: ?>
+
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Assignee</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    <?php foreach ($created_tickets as $t): ?>
+                        <tr>
+                            <td><?php echo $t['id']; ?></td>
+                            <td><?php echo htmlspecialchars($t['name']); ?></td>
+                            <td><?php echo $t['status']; ?></td>
+                            <td><?php echo $t['assignee_id'] ?: 'None'; ?></td>
+                            <td>
+                                <a href="view.php?id=<?php echo $t['id']; ?>" 
+                                   class="btn btn-sm btn-info">View</a>
+
+                                
+                                <a href="edit.php?id=<?php echo $t['id']; ?>" 
+                                   class="btn btn-sm btn-warning">Edit</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+
+                    </tbody>
+                </table>
+
+            <?php endif; ?>
+
+        </div>
+    </div>
+
+        <!-- 2—Tickets Assigned to Me-->
+    <div class="card">
+        <div class="card-header bg-success text-white">
+            <strong>Tickets Assigned TO You (You Are the Assignee)</strong>
+        </div>
+        <div class="card-body">
+
+            <?php if (empty($assigned_tickets)): ?>
+                <div class="alert alert-info">No tickets assigned to you.</div>
+            <?php else: ?>
+
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Author</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+
+                    <?php foreach ($assigned_tickets as $t): ?>
+                        <tr>
+                            <td><?php echo $t['id']; ?></td>
+                            <td><?php echo htmlspecialchars($t['name']); ?></td>
+                            <td><?php echo $t['status']; ?></td>
+                            <td><?php echo $t['author_id']; ?></td>
+                            <td>
+                                <a href="view.php?id=<?php echo $t['id']; ?>" 
+                                   class="btn btn-sm btn-info">View</a>
+
+                                
+                                <a href="status.php?id=<?php echo $t['id']; ?>" 
+                                   class="btn btn-sm btn-success">Update Status</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+
+                    </tbody>
+                </table>
+
+            <?php endif; ?>
+
+        </div>
+    </div>
 
 </div>
     
