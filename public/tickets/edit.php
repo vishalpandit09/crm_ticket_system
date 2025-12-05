@@ -9,6 +9,8 @@ if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
 $ticket_id = (int) $_GET['id'];
 $user_id   = $_SESSION['user_id'];
 
+$users = $pdo->query("SELECT id, name FROM users WHERE role='user'")->fetchAll();
+
 
 $stmt = $pdo->prepare("SELECT * FROM tickets WHERE id = :id AND deleted_at IS NULL LIMIT 1");
 $stmt->execute([':id' => $ticket_id]);
@@ -19,7 +21,7 @@ if (!$ticket) {
 }
 
 
-if ($ticket['author_id'] != $user_id) {
+if ($ticket['author_id'] != $user_id && $_SESSION['role'] !== 'admin') {
     die("Access denied — only the author can edit this ticket.");
 }
 
@@ -144,9 +146,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Assign To (User ID)</label>
-            <input name="assignee_id" type="number" class="form-control"
-                   value="<?php echo $ticket['assignee_id']; ?>">
+            <label class="form-label">Assign To (User Name)</label>
+            <select name="assignee_id" class="form-control">
+                <option value="">Select User</option>
+                <?php foreach ($users as $u): ?>
+                    <option value="<?= $u['id'] ?>" 
+                        <?= ($ticket['assignee_id'] ?? '') == $u['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($u['name']); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
         </div>
 
         <div class="mb-3">

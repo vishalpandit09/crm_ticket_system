@@ -24,8 +24,13 @@ if($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['name'];
+            $_SESSION['role'] = $user['role'];
 
-            header("Location: tickets/list.php");
+            if ($user['role'] === 'admin') {
+                header("Location: /crm-ticket-system/public/admin/dashboard.php");
+            } else {
+                header("Location: /crm-ticket-system/public/tickets/list.php");
+            }
             exit;
 
         }

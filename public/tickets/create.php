@@ -4,6 +4,8 @@ require_once __DIR__ . '/../../src/auth.php';
 
 $errors = [];
 
+$users = $pdo->query("SELECT id, name FROM users WHERE role='user'")->fetchAll();
+
 
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
 
@@ -53,8 +55,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     if(empty($errors)) {
 
         $stmt = $pdo->prepare("INSERT INTO tickets 
-            (name, description, status, file_path, author_id, assignee_id, assigned_at)
-            VALUES (:name, :description, :status, :file_path, :author_id, :assignee_id, :assigned_at)");
+            (name, description, status, file_path, author_id, assignee_id)
+            VALUES (:name, :description, :status, :file_path, :author_id, :assignee_id)");
         
         $stmt->execute([
             ':name'    => $name,
@@ -62,8 +64,8 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
             ':status'     => $status,
             ':file_path'  => $file_path,
             ':author_id'  => $author_id,
-            ':assignee_id' => $assignee_id,
-            ':assigned_at' => $assignee_id ? date('Y-m-d H:i:s') : null
+            ':assignee_id' => $assignee_id
+           // ':assigned_at' => $assignee_id ? date('Y-m-d H:i:s') : null
 
         ]);
 
@@ -121,9 +123,17 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Assign To (User ID)</label>
-            <input type="number" name="assignee_id" class="form-control" placeholder="Optional">
-        </div>
+            <label class="form-label">Assign To (User Name)</label>
+            <select name="assignee_id" class="form-control">
+                <option value="">Select User</option>
+                <?php foreach ($users as $u): ?>
+                    <option value="<?= $u['id'] ?>" 
+                        <?= ($ticket['assignee_id'] ?? '') == $u['id'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($u['name']); ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+
 
         <div class="mb-3">
             <label class="form-label">Attachment</label>

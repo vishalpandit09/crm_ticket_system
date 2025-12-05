@@ -19,7 +19,7 @@ if (!$ticket) {
 }
 
 
-if ($ticket['author_id'] != $user_id && $ticket['assignee_id'] != $user_id) {
+if ($ticket['author_id'] != $user_id && $ticket['assignee_id'] != $user_id && $_SESSION['role'] !== 'admin') {
     die("Access denied");
 }
 ?>
@@ -55,9 +55,12 @@ if ($ticket['author_id'] != $user_id && $ticket['assignee_id'] != $user_id) {
 
             <p><strong>Name:</strong><br><?php echo htmlspecialchars($ticket['name']); ?></p>
 
-            <p><strong>Description:</strong><br>
-                <?php echo nl2br(htmlspecialchars($ticket['description'])); ?>
-            </p>
+
+            <p><strong>Description:</strong></p>
+            <p id="shortDesc"><?= substr($ticket['description'], 0, 150) ?>...</p>
+            <p id="fullDesc" style="display:none;"><?= nl2br(htmlspecialchars($ticket['description'])); ?></p>
+            <button id="toggleBtn" class="btn btn-link p-0">View More</button>
+
 
             <p><strong>Status:</strong> <?php echo $ticket['status']; ?></p>
 
@@ -112,6 +115,23 @@ if ($ticket['author_id'] != $user_id && $ticket['assignee_id'] != $user_id) {
 
 </div>
 
+<script>
+const btn = document.getElementById("toggleBtn");
+const full = document.getElementById("fullDesc");
+const short = document.getElementById("shortDesc");
+
+btn.onclick = () => {
+    if (full.style.display === "none") {
+        full.style.display = "block";
+        short.style.display = "none";
+        btn.innerText = "View Less";
+    } else {
+        full.style.display = "none";
+        short.style.display = "block";
+        btn.innerText = "View More";
+    }
+};
+</script>
     
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
 </body>
